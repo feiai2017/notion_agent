@@ -1,0 +1,5 @@
+config/config.yaml
+server.exe
+notion-agent-server
+notion-agent-server.exe
+.env

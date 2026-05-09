@@ -1,0 +1,6 @@
+server:
+  port: 8080
+
+notion:
+  projects_db_id: "yaml-projects-db"
+  tasks_db_id: "yaml-tasks-db"

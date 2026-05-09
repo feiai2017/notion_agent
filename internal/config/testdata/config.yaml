@@ -1,0 +1,11 @@
+server:
+  base_url: "http://0.0.0.0:8080"
+
+notion:
+  token: "yaml-token"
+  projects_db_id: "yaml-projects-db"
+  tasks_db_id: "yaml-tasks-db"
+
+app:
+  timezone: ""
+  dry_run: false

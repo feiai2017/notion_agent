@@ -1,0 +1,8 @@
+server:
+  port: 8080
+  base_url: "http://0.0.0.0:8080"
+
+notion:
+  token: "secret_xxx"
+  projects_db_id: "replace_with_projects_database_id"
+  tasks_db_id: "replace_with_tasks_database_id"

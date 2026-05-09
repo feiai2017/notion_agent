@@ -1,0 +1,17 @@
+.git
+.gitignore
+.idea
+.vscode
+.DS_Store
+node_modules
+dist
+build
+tmp
+logs
+*.log
+.env
+config/config.yaml
+notion-agent-server
+notion-agent-server.exe
+server.exe
+coverage.out
