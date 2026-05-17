@@ -1,0 +1,241 @@
+openapi: 3.1.0
+info:
+  title: Notion Agent Actions
+  version: 0.1.0
+  description: Actions for a personal Notion task and project agent.
+servers:
+  - url: https://reborn.wang
+    description: Production Notion Agent HTTPS base URL.
+paths:
+  /projects/list:
+    post:
+      operationId: listProjects
+      summary: List Notion projects
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListProjectsRequest"
+      responses:
+        "200":
+          description: Projects response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListProjectsResponse"
+  /tasks/list:
+    post:
+      operationId: listTasks
+      summary: List Notion tasks
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ListTasksRequest"
+      responses:
+        "200":
+          description: Tasks response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ListTasksResponse"
+  /tasks/create:
+    post:
+      operationId: createTask
+      summary: Create a Notion task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskRequest"
+      responses:
+        "200":
+          description: Created task response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+  /tasks/update:
+    post:
+      operationId: updateTask
+      summary: Update a Notion task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: Updated task response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+components:
+  schemas:
+    DataResponseBase:
+      type: object
+      properties:
+        ok:
+          type: boolean
+      required:
+        - ok
+    ListProjectsRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          description: Optional Notion project status filter.
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    ListProjectsResponse:
+      allOf:
+        - $ref: "#/components/schemas/DataResponseBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                projects:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Project"
+    ListTasksRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        status:
+          type: string
+          description: Optional Notion task status filter, for example Todo or Done.
+        project_id:
+          type: string
+          description: Optional Notion project page ID relation filter.
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    ListTasksResponse:
+      allOf:
+        - $ref: "#/components/schemas/DataResponseBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                tasks:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/Task"
+    TaskRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          description: Task title.
+        project_id:
+          type: string
+          description: Optional Notion project page ID for relation.
+        due:
+          type: string
+          format: date
+          description: Optional due date in YYYY-MM-DD.
+        priority:
+          type: string
+          enum:
+            - High
+            - Medium
+            - Low
+        status:
+          type: string
+          description: Optional task status. Defaults to Todo for GPT Actions.
+        notes:
+          type: string
+      required:
+        - title
+    UpdateTaskRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        task_id:
+          type: string
+          description: Notion task page ID.
+        title:
+          type: string
+        status:
+          type: string
+        priority:
+          type: string
+          enum:
+            - High
+            - Medium
+            - Low
+        project_id:
+          type: string
+          description: Project page ID. Use an empty string to clear the relation.
+        due:
+          type: string
+          description: Due date in YYYY-MM-DD. Use an empty string to clear it.
+      required:
+        - task_id
+    TaskResponse:
+      allOf:
+        - $ref: "#/components/schemas/DataResponseBase"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                task:
+                  $ref: "#/components/schemas/Task"
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        project_name:
+          type: string
+        project_id:
+          type: string
+        due:
+          type: string
+        priority:
+          type: string
+        status:
+          type: string
+        notes:
+          type: string
+        url:
+          type: string
+        created_time:
+          type: string
+        last_edited_time:
+          type: string
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+        url:
+          type: string
+        created_time:
+          type: string
+        last_edited_time:
+          type: string
+        is_active:
+          type: boolean

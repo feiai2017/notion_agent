@@ -141,7 +141,7 @@ func (h *Handler) ProjectsList(w nethttp.ResponseWriter, r *nethttp.Request) {
 	}
 	writeJSON(w, nethttp.StatusOK, model.DataResponse{
 		OK:   true,
-		Data: map[string]any{"projects": projectActionDTOs(projects, req.IncludeRaw)},
+		Data: map[string]any{"projects": projectActionDTOs(projects, false)},
 	})
 }
 
@@ -158,7 +158,7 @@ func (h *Handler) TasksList(w nethttp.ResponseWriter, r *nethttp.Request) {
 	}
 	writeJSON(w, nethttp.StatusOK, model.DataResponse{
 		OK:   true,
-		Data: map[string]any{"tasks": taskActionDTOs(tasks, req.IncludeRaw)},
+		Data: map[string]any{"tasks": taskActionDTOs(tasks, false)},
 	})
 }
 
@@ -296,7 +296,7 @@ type projectActionDTO struct {
 
 type taskActionDTO struct {
 	ID             string         `json:"id"`
-	Name           string         `json:"name"`
+	Title          string         `json:"title"`
 	Status         string         `json:"status"`
 	Priority       string         `json:"priority"`
 	URL            string         `json:"url"`
@@ -333,7 +333,7 @@ func taskActionDTOs(tasks []model.Task, includeRaw bool) []taskActionDTO {
 	for _, task := range tasks {
 		dto := taskActionDTO{
 			ID:             task.ID,
-			Name:           task.Title,
+			Title:          task.Title,
 			Status:         task.Status,
 			Priority:       task.Priority,
 			URL:            task.URL,

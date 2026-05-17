@@ -99,7 +99,6 @@ func TestProjectsListAcceptsOptionalJSONBody(t *testing.T) {
 	}{
 		{name: "no body", body: nil},
 		{name: "empty object", body: bytes.NewBufferString(`{}`)},
-		{name: "include raw", body: bytes.NewBufferString(`{"include_raw":true}`)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var req *nethttp.Request
@@ -114,7 +113,7 @@ func TestProjectsListAcceptsOptionalJSONBody(t *testing.T) {
 			router.ServeHTTP(rec, req)
 
 			items := assertOKListResponse(t, rec, "projects")
-			assertRawPresence(t, items, tc.name == "include raw")
+			assertRawPresence(t, items, false)
 		})
 	}
 }
@@ -128,7 +127,6 @@ func TestTasksListAcceptsOptionalJSONBody(t *testing.T) {
 	}{
 		{name: "no body", body: nil},
 		{name: "empty object", body: bytes.NewBufferString(`{}`)},
-		{name: "include raw", body: bytes.NewBufferString(`{"include_raw":true}`)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var req *nethttp.Request
@@ -143,7 +141,30 @@ func TestTasksListAcceptsOptionalJSONBody(t *testing.T) {
 			router.ServeHTTP(rec, req)
 
 			items := assertOKListResponse(t, rec, "tasks")
-			assertRawPresence(t, items, tc.name == "include raw")
+			assertRawPresence(t, items, false)
+		})
+	}
+}
+
+func TestActionListEndpointsIgnoreIncludeRaw(t *testing.T) {
+	router := testRouter()
+
+	for _, tc := range []struct {
+		path string
+		key  string
+	}{
+		{path: "/projects/list", key: "projects"},
+		{path: "/tasks/list", key: "tasks"},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			req := httptest.NewRequest(nethttp.MethodPost, tc.path, bytes.NewBufferString(`{"include_raw":true}`))
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+
+			router.ServeHTTP(rec, req)
+
+			items := assertOKListResponse(t, rec, tc.key)
+			assertRawPresence(t, items, false)
 		})
 	}
 }
